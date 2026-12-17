@@ -59,6 +59,8 @@ export default function Home() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORY);
   const [searchQuery, setSearchQuery] = useState("");
+  // 관심 모임 ID 목록. 필터와 따로 두어 분류·검색·초기화 후에도 유지되고, 새로고침하면 비워진다.
+  const [interestedIds, setInterestedIds] = useState<string[]>([]);
 
   const visibleMeetups = getVisibleMeetups(selectedCategory, searchQuery);
   // 화면에 보이는 모임 안에서만 찾아서, 목록과 상세가 어긋나지 않게 한다.
@@ -84,6 +86,19 @@ export default function Home() {
   function handleSearchChange(query: string) {
     setSearchQuery(query);
     closeDetailIfHidden(selectedCategory, query);
+  }
+
+  // "전체"와 빈 검색어에서는 모든 모임이 보이므로 열린 상세를 닫을 필요가 없다.
+  function handleResetFilters() {
+    setSelectedCategory(ALL_CATEGORY);
+    setSearchQuery("");
+  }
+
+  // 관심만 바꾸고 selectedId는 건드리지 않아, 열어 둔 상세가 그대로 유지된다.
+  function toggleInterest(id: string) {
+    setInterestedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
   }
 
   return (
@@ -120,17 +135,29 @@ export default function Home() {
                 </button>
               ))}
             </div>
-            <input
-              type="search"
-              className="search-input"
-              placeholder="모임 제목 검색"
-              aria-label="모임 제목 검색"
-              value={searchQuery}
-              onChange={(event) => handleSearchChange(event.target.value)}
-            />
+            <div className="search-group">
+              <input
+                type="search"
+                className="search-input"
+                placeholder="모임 제목 검색"
+                aria-label="모임 제목 검색"
+                value={searchQuery}
+                onChange={(event) => handleSearchChange(event.target.value)}
+              />
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={handleResetFilters}
+              >
+                조건 초기화
+              </button>
+            </div>
           </div>
           <p className="result-count" role="status">
             {selectedCategory} · {visibleMeetups.length}개
+          </p>
+          <p className="interest-count" role="status">
+            관심 모임 {interestedIds.length}개
           </p>
           {visibleMeetups.length === 0 && (
             <p className="detail-empty">조건에 맞는 모임이 없어요.</p>
@@ -152,14 +179,30 @@ export default function Home() {
                 <span className="meetup-category">{meetup.category}</span>
                 <h3 className="meetup-title">{meetup.title}</h3>
                 <p className="meetup-schedule">{meetup.schedule}</p>
-                <button
-                  type="button"
-                  className="button button-primary"
-                  onClick={() => setSelectedId(meetup.id)}
-                  aria-pressed={meetup.id === selectedId}
-                >
-                  상세 보기
-                </button>
+                <div className="card-actions">
+                  <button
+                    type="button"
+                    className="button button-primary"
+                    onClick={() => setSelectedId(meetup.id)}
+                    aria-pressed={meetup.id === selectedId}
+                  >
+                    상세 보기
+                  </button>
+                  <button
+                    type="button"
+                    className={
+                      interestedIds.includes(meetup.id)
+                        ? "button interest-button is-interested"
+                        : "button interest-button"
+                    }
+                    onClick={() => toggleInterest(meetup.id)}
+                    aria-pressed={interestedIds.includes(meetup.id)}
+                  >
+                    {interestedIds.includes(meetup.id)
+                      ? "♥ 관심 해제"
+                      : "♡ 관심 추가"}
+                  </button>
+                </div>
               </li>
             ))}
           </ul>

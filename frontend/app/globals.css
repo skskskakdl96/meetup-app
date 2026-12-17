@@ -89,6 +89,18 @@ body {
   gap: 8px;
 }
 
+.search-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 가로 배치에서는 .button의 margin-top: auto가 버튼을 아래로 밀지 않게 한다. */
+.search-group .button,
+.card-actions .button {
+  margin-top: 0;
+}
+
 .search-input {
   flex: 0 1 260px;
   min-width: 200px;
@@ -107,6 +119,12 @@ body {
 }
 
 .result-count {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.interest-count {
   margin: 0 0 16px;
   font-size: 0.9rem;
   color: var(--muted);
@@ -238,6 +256,37 @@ body {
   border-color: var(--muted);
 }
 
+/* 카드 버튼 묶음: 카드 아래쪽에 붙이고 버튼 두 개를 가로로 나눈다. */
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.card-actions .button {
+  flex: 1;
+}
+
+/* 관심 버튼: 카드별 강조색(--accent)을 쓰고, 카드 테두리·배경은 건드리지 않는다. */
+.interest-button {
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent);
+}
+
+.interest-button:hover {
+  background: var(--accent-bg);
+}
+
+.interest-button.is-interested {
+  color: #ffffff;
+  background: var(--accent);
+}
+
+.interest-button.is-interested:hover {
+  opacity: 0.9;
+}
+
 /* 상세 */
 .detail-card {
   padding: 24px;
@@ -300,6 +349,14 @@ body {
 
   .meetup-list {
     grid-template-columns: 1fr;
+  }
+
+  .search-group {
+    width: 100%;
+  }
+
+  .search-group .search-input {
+    flex: 1;
   }
 
   .detail-card {
